@@ -1,0 +1,12 @@
+Alembic migration folder.
+
+Run commands from backend directory:
+
+1) Copy env template
+   copy .env.example .env
+
+2) Run latest migration
+   alembic upgrade head
+
+3) Create migration from model changes
+   alembic revision --autogenerate -m "describe change"

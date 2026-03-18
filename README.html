@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Funeral AI — Operator Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0E1117;
+    --bg2: #161B25;
+    --bg3: #1E2535;
+    --bg4: #252D3F;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #E8EBF4;
+    --text2: #8B93A8;
+    --text3: #555F78;
+    --green: #22C880;
+    --green-bg: rgba(34,200,128,0.1);
+    --green-border: rgba(34,200,128,0.25);
+    --amber: #F5A623;
+    --amber-bg: rgba(245,166,35,0.1);
+    --amber-border: rgba(245,166,35,0.25);
+    --red: #F06060;
+    --red-bg: rgba(240,96,96,0.1);
+    --red-border: rgba(240,96,96,0.25);
+    --blue: #4D9EF5;
+    --blue-bg: rgba(77,158,245,0.1);
+    --blue-border: rgba(77,158,245,0.2);
+    --purple: #9B8AF5;
+    --accent: #4D9EF5;
+    --radius: 10px;
+    --radius-lg: 14px;
+    --mono: 'DM Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── LAYOUT ── */
+  .shell { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 220px;
+    min-height: 100vh;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 24px 16px;
+    flex-shrink: 0;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 36px;
+    padding: 0 4px;
+  }
+
+  .logo-mark {
+    width: 30px; height: 30px;
+    background: linear-gradient(135deg, #4D9EF5, #9B8AF5);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+  }
+
+  .logo-text { font-size: 15px; font-weight: 600; letter-spacing: -.3px; }
+  .logo-sub { font-size: 10px; color: var(--text3); letter-spacing: .5px; text-transform: uppercase; margin-top: 1px; }
+
+  .nav-section { margin-bottom: 28px; }
+  .nav-label { font-size: 10px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; color: var(--text3); padding: 0 8px; margin-bottom: 8px; }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; border-radius: 8px; cursor: pointer;
+    font-size: 13px; font-weight: 400; color: var(--text2);
+    transition: all .15s; margin-bottom: 2px; border: none; background: none; width: 100%; text-align: left;
+  }
+  .nav-item:hover { background: var(--bg3); color: var(--text); }
+  .nav-item.active { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-border); }
+  .nav-item svg { width: 15px; height: 15px; flex-shrink: 0; opacity: .7; }
+  .nav-item.active svg { opacity: 1; }
+
+  .nav-badge {
+    margin-left: auto;
+    background: var(--bg4); color: var(--text2);
+    font-size: 10px; font-family: var(--mono);
+    padding: 1px 6px; border-radius: 10px;
+  }
+  .nav-item.active .nav-badge { background: var(--blue-bg); color: var(--blue); }
+
+  .sidebar-bottom { margin-top: auto; }
+  .status-pill {
+    display: flex; align-items: center; gap: 7px;
+    padding: 8px 10px; background: var(--bg3);
+    border-radius: 8px; font-size: 12px; color: var(--text2);
+  }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+
+  /* ── MAIN ── */
+  .main { flex: 1; overflow: auto; }
+  .topbar {
+    height: 60px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 28px; background: var(--bg2); position: sticky; top: 0; z-index: 10;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 16px; }
+  .page-title { font-size: 15px; font-weight: 500; }
+  .breadcrumb { font-size: 12px; color: var(--text3); }
+
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+
+  .tab-group { display: flex; gap: 2px; background: var(--bg3); padding: 3px; border-radius: 8px; }
+  .tab-btn {
+    padding: 5px 14px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 500;
+    color: var(--text2); border: none; background: none; transition: all .15s; font-family: var(--sans);
+  }
+  .tab-btn.active { background: var(--bg4); color: var(--text); }
+  .tab-btn:hover:not(.active) { color: var(--text); }
+
+  .content { padding: 24px 28px; }
+
+  /* ── METRIC CARDS ── */
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+
+  .metric-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 18px 20px;
+    position: relative; overflow: hidden;
+  }
+  .metric-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  }
+  .metric-card.blue::before { background: linear-gradient(90deg, var(--blue), transparent); }
+  .metric-card.green::before { background: linear-gradient(90deg, var(--green), transparent); }
+  .metric-card.amber::before { background: linear-gradient(90deg, var(--amber), transparent); }
+  .metric-card.red::before { background: linear-gradient(90deg, var(--red), transparent); }
+
+  .metric-label { font-size: 11px; font-weight: 500; letter-spacing: .5px; text-transform: uppercase; color: var(--text3); margin-bottom: 10px; }
+  .metric-value { font-size: 30px; font-weight: 600; letter-spacing: -1px; margin-bottom: 4px; }
+  .metric-value.blue { color: var(--blue); }
+  .metric-value.green { color: var(--green); }
+  .metric-value.amber { color: var(--amber); }
+  .metric-value.red { color: var(--red); }
+  .metric-sub { font-size: 11px; color: var(--text3); }
+
+  /* ── CRON BAR ── */
+  .cron-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 14px 20px;
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 20px;
+  }
+  .cron-label { font-size: 12px; font-weight: 500; color: var(--text2); white-space: nowrap; }
+  .cron-track { flex: 1; height: 5px; background: var(--bg4); border-radius: 3px; overflow: hidden; }
+  .cron-fill { height: 100%; background: linear-gradient(90deg, var(--green), #16A076); border-radius: 3px; transition: width .8s linear; }
+  .cron-time { font-size: 12px; font-family: var(--mono); color: var(--text2); min-width: 52px; text-align: right; }
+  .running-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--green-bg); border: 1px solid var(--green-border);
+    padding: 4px 10px; border-radius: 20px; font-size: 11px; color: var(--green); white-space: nowrap;
+  }
+  .running-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); }
+
+  /* ── TOOLBAR ── */
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .toolbar-left { display: flex; align-items: center; gap: 8px; }
+
+  .search-wrap { position: relative; }
+  .search-input {
+    background: var(--bg2); border: 1px solid var(--border2);
+    border-radius: 8px; padding: 7px 12px 7px 34px;
+    font-size: 13px; color: var(--text); font-family: var(--sans);
+    width: 220px; outline: none; transition: border-color .15s;
+  }
+  .search-input::placeholder { color: var(--text3); }
+  .search-input:focus { border-color: var(--blue-border); }
+  .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text3); pointer-events: none; }
+
+  .filter-pills { display: flex; gap: 6px; }
+  .filter-pill {
+    padding: 5px 12px; border-radius: 20px; cursor: pointer;
+    font-size: 12px; font-weight: 500; color: var(--text2);
+    border: 1px solid var(--border2); background: none; transition: all .15s; font-family: var(--sans);
+  }
+  .filter-pill:hover { color: var(--text); border-color: rgba(255,255,255,.2); }
+  .filter-pill.active { color: var(--blue); background: var(--blue-bg); border-color: var(--blue-border); }
+
+  .sim-btn {
+    display: flex; align-items: center; gap: 7px;
+    background: var(--blue); color: #fff; border: none;
+    padding: 8px 16px; border-radius: 8px; cursor: pointer;
+    font-size: 13px; font-weight: 500; font-family: var(--sans); transition: all .15s;
+  }
+  .sim-btn:hover { background: #3A8CE0; transform: translateY(-1px); }
+  .sim-btn:active { transform: translateY(0); }
+
+  /* ── TABLE ── */
+  .table-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); overflow: hidden;
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    text-align: left; padding: 11px 16px;
+    font-size: 11px; font-weight: 500; letter-spacing: .6px; text-transform: uppercase;
+    color: var(--text3); border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  tbody tr { cursor: pointer; transition: background .1s; border-bottom: 1px solid var(--border); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--bg3); }
+  tbody tr.expanded { background: var(--bg3); }
+  td { padding: 13px 16px; vertical-align: middle; }
+
+  .order-id { font-family: var(--mono); font-size: 11px; color: var(--text3); }
+  .name-cell { font-weight: 500; font-size: 13px; }
+  .location-cell { font-size: 12px; color: var(--text2); }
+
+  /* ── STATUS BADGES ── */
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; white-space: nowrap;
+  }
+  .badge-found { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+  .badge-not-found { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+  .badge-searching { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+  .badge-queued { background: var(--bg4); color: var(--text2); border: 1px solid var(--border2); }
+  .badge-pending { background: var(--bg4); color: var(--text3); border: 1px solid var(--border); }
+
+  .loc-badge {
+    display: inline-block; padding: 2px 8px; border-radius: 4px;
+    font-size: 11px; font-weight: 500;
+    background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-border);
+  }
+
+  @keyframes pulse { 0%,100%{ opacity:1; transform:scale(1); } 50%{ opacity:.4; transform:scale(.8); } }
+  .pulse-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: pulse 1.4s ease-in-out infinite; }
+
+  /* ── EXPAND ROW ── */
+  .expand-row td { padding: 0 !important; }
+  .expand-panel {
+    background: var(--bg3); border-bottom: 1px solid var(--border);
+    padding: 20px 24px; animation: slideDown .18s ease;
+  }
+  @keyframes slideDown { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .detail-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .detail-item { }
+  .detail-item-label { font-size: 10px; font-weight: 500; letter-spacing: .7px; text-transform: uppercase; color: var(--text3); margin-bottom: 4px; }
+  .detail-item-value { font-size: 13px; color: var(--text); }
+  .detail-item-value.link { color: var(--blue); text-decoration: none; }
+  .detail-item-value.link:hover { text-decoration: underline; }
+  .detail-notes { margin-top: 14px; padding: 10px 14px; background: var(--amber-bg); border: 1px solid var(--amber-border); border-radius: 8px; font-size: 12px; color: var(--amber); }
+  .detail-searching { padding: 12px 14px; background: var(--bg4); border-radius: 8px; font-size: 12px; color: var(--text2); display: flex; align-items: center; gap: 10px; }
+
+  .chevron { font-size: 10px; color: var(--text3); transition: transform .2s; }
+  .expanded .chevron { transform: rotate(90deg); }
+
+  /* ── NEW ORDER MODAL ── */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,.65); z-index: 100;
+    display: flex; align-items: center; justify-content: center;
+    animation: fadeIn .15s ease;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .modal-backdrop.open { opacity: 1; pointer-events: all; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .modal {
+    background: var(--bg2); border: 1px solid var(--border2);
+    border-radius: 16px; padding: 28px; width: 520px; max-width: 95vw;
+    transform: scale(.97); transition: transform .2s;
+  }
+  .modal-backdrop.open .modal { transform: scale(1); }
+
+  .modal-title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .modal-sub { font-size: 12px; color: var(--text2); margin-bottom: 22px; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+  .form-field { display: flex; flex-direction: column; gap: 5px; }
+  .form-field.full { grid-column: 1 / -1; }
+  .form-label { font-size: 11px; font-weight: 500; letter-spacing: .5px; text-transform: uppercase; color: var(--text3); }
+  .form-input, .form-select {
+    background: var(--bg3); border: 1px solid var(--border2);
+    border-radius: 8px; padding: 9px 12px; font-size: 13px;
+    color: var(--text); font-family: var(--sans); outline: none; transition: border-color .15s;
+  }
+  .form-input::placeholder { color: var(--text3); }
+  .form-input:focus, .form-select:focus { border-color: var(--blue-border); }
+  .form-select option { background: var(--bg3); }
+
+  .addr-hint {
+    display: none; font-size: 11px; color: var(--green);
+    background: var(--green-bg); border: 1px solid var(--green-border);
+    padding: 6px 10px; border-radius: 6px; margin-top: -6px;
+  }
+  .addr-hint.show { display: block; }
+
+  .modal-footer { display: flex; justify-content: flex-end; gap: 10px; }
+  .btn-cancel {
+    padding: 8px 18px; border-radius: 8px; cursor: pointer;
+    font-size: 13px; font-weight: 500; font-family: var(--sans);
+    background: none; border: 1px solid var(--border2); color: var(--text2); transition: all .15s;
+  }
+  .btn-cancel:hover { color: var(--text); border-color: rgba(255,255,255,.2); }
+  .btn-submit {
+    padding: 8px 20px; border-radius: 8px; cursor: pointer;
+    font-size: 13px; font-weight: 500; font-family: var(--sans);
+    background: var(--blue); color: #fff; border: none; transition: all .15s;
+  }
+  .btn-submit:hover { background: #3A8CE0; }
+
+  /* ── EMPTY STATE ── */
+  .empty-state { padding: 48px; text-align: center; color: var(--text3); font-size: 13px; }
+
+  /* ── NOTIFICATION TOAST ── */
+  .toast-wrap { position: fixed; bottom: 24px; right: 24px; z-index: 200; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+  .toast {
+    background: var(--bg2); border: 1px solid var(--border2);
+    border-radius: 10px; padding: 12px 16px; min-width: 280px;
+    display: flex; align-items: flex-start; gap: 12px;
+    animation: toastIn .2s ease; pointer-events: all;
+    box-shadow: 0 8px 32px rgba(0,0,0,.4);
+  }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .toast-icon { width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; margin-top: 1px; }
+  .toast-icon.green { background: var(--green-bg); color: var(--green); }
+  .toast-icon.red { background: var(--red-bg); color: var(--red); }
+  .toast-icon.blue { background: var(--blue-bg); color: var(--blue); }
+  .toast-title { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+  .toast-body { font-size: 12px; color: var(--text2); }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">✦</div>
+      <div>
+        <div class="logo-text">Funeral AI</div>
+        <div class="logo-sub">Operator Portal</div>
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Main</div>
+      <button class="nav-item active" onclick="showTab('dashboard')">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h5v5H2zm0 7h5v5H2zm7-7h5v5H9zm0 7h5v5H9z"/></svg>
+        Dashboard
+        <span class="nav-badge" id="nb-total">6</span>
+      </button>
+      <button class="nav-item" onclick="showTab('checkout')">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zM7 4h2v5H7zm0 6h2v2H7z"/></svg>
+        New Order
+      </button>
+      <button class="nav-item">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 2h14v2H1zm0 4h14v2H1zm0 4h8v2H1z"/></svg>
+        Search Queue
+        <span class="nav-badge" id="nb-queue">2</span>
+      </button>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Config</div>
+      <button class="nav-item">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0-6a4 4 0 0 1 3.95 3.43 2.5 2.5 0 0 1-.02 5.07A4 4 0 0 1 4.08 12.5a2.5 2.5 0 0 1-.02-5.07A4 4 0 0 1 8 4z"/></svg>
+        Settings
+      </button>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="status-pill">
+        <div class="status-dot"></div>
+        <span style="font-size:12px;">AI Agent online</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <span class="page-title" id="page-title">Order Dashboard</span>
+        <span class="breadcrumb" id="page-breadcrumb">Operator view — live updates</span>
+      </div>
+      <div class="topbar-right">
+        <div class="tab-group" id="tab-group">
+          <button class="tab-btn active" onclick="setView('all',this)">All orders</button>
+          <button class="tab-btn" onclick="setView('funeral',this)">Funeral only</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD TAB -->
+    <div id="tab-dashboard" class="content">
+
+      <div class="metrics">
+        <div class="metric-card blue">
+          <div class="metric-label">Total today</div>
+          <div class="metric-value blue" id="m-total">6</div>
+          <div class="metric-sub">All location types</div>
+        </div>
+        <div class="metric-card green">
+          <div class="metric-label">Auto-resolved</div>
+          <div class="metric-value green" id="m-found">2</div>
+          <div class="metric-sub">AI found funeral data</div>
+        </div>
+        <div class="metric-card amber">
+          <div class="metric-label">In progress</div>
+          <div class="metric-value amber" id="m-searching">2</div>
+          <div class="metric-sub">Queued or searching</div>
+        </div>
+        <div class="metric-card red">
+          <div class="metric-label">Manual review</div>
+          <div class="metric-value red" id="m-manual">1</div>
+          <div class="metric-sub">Not found — needs attention</div>
+        </div>
+      </div>
+
+      <div class="cron-card">
+        <div class="running-pill"><div class="running-dot"></div>Scheduler active</div>
+        <div class="cron-label">Next cron run</div>
+        <div class="cron-track"><div class="cron-fill" id="cron-fill" style="width:62%"></div></div>
+        <div class="cron-time" id="cron-time">11 min</div>
+        <div style="font-size:11px;color:var(--text3);">Every 30 min</div>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="search-wrap">
+            <svg class="search-icon" width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M7 2a5 5 0 1 0 3.54 8.54l3.46 3.46 1.41-1.41-3.46-3.46A5 5 0 0 0 7 2zm0 2a3 3 0 1 1 0 6A3 3 0 0 1 7 4z"/></svg>
+            <input class="search-input" placeholder="Search name or order ID…" oninput="filterOrders(this.value)" id="search-input"/>
+          </div>
+          <div class="filter-pills">
+            <button class="filter-pill active" onclick="setFilter('all',this)">All</button>
+            <button class="filter-pill" onclick="setFilter('FOUND',this)">Found</button>
+            <button class="filter-pill" onclick="setFilter('SEARCHING',this)">Searching</button>
+            <button class="filter-pill" onclick="setFilter('NOT_FOUND',this)">Review</button>
+          </div>
+        </div>
+        <button class="sim-btn" onclick="openModal()">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1v14M1 8h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          Simulate order
+        </button>
+      </div>
+
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Deceased</th>
+              <th>Location</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Updated</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="orders-body"></tbody>
+        </table>
+        <div class="empty-state" id="empty-state" style="display:none">No orders match your filters.</div>
+      </div>
+
+    </div>
+
+    <!-- CHECKOUT TAB -->
+    <div id="tab-checkout" style="display:none" class="content">
+      <div style="max-width:580px;">
+        <div style="margin-bottom:24px;">
+          <div style="font-size:18px;font-weight:600;margin-bottom:4px;">New flower order</div>
+          <div style="font-size:13px;color:var(--text2);">For Funeral Home or Church orders, the delivery address will be found automatically by the AI agent.</div>
+        </div>
+
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;">
+          <div class="form-grid">
+            <div class="form-field">
+              <label class="form-label">First name *</label>
+              <input class="form-input" id="f-first" placeholder="Deceased first name"/>
+            </div>
+            <div class="form-field">
+              <label class="form-label">Last name *</label>
+              <input class="form-input" id="f-last" placeholder="Deceased last name"/>
+            </div>
+            <div class="form-field">
+              <label class="form-label">City *</label>
+              <input class="form-input" id="f-city" placeholder="City of service"/>
+            </div>
+            <div class="form-field">
+              <label class="form-label">State *</label>
+              <input class="form-input" id="f-state" placeholder="e.g. IL"/>
+            </div>
+            <div class="form-field">
+              <label class="form-label">ZIP *</label>
+              <input class="form-input" id="f-zip" placeholder="ZIP code"/>
+            </div>
+            <div class="form-field">
+              <label class="form-label">Phone *</label>
+              <input class="form-input" id="f-phone" placeholder="Customer phone"/>
+            </div>
+            <div class="form-field full">
+              <label class="form-label">Location type *</label>
+              <select class="form-select" id="f-loctype" onchange="onLocTypeChange(this.value)">
+                <option value="">Select location type...</option>
+                <option value="Residence">Residence</option>
+                <option value="Business">Business</option>
+                <option value="Funeral Home">Funeral Home</option>
+                <option value="Hospital">Hospital</option>
+                <option value="School">School</option>
+                <option value="Church">Church</option>
+                <option value="Hotel">Hotel</option>
+              </select>
+            </div>
+            <div class="form-field full">
+              <label class="form-label" id="f-addr-label">Delivery address *</label>
+              <input class="form-input" id="f-address" placeholder="Full delivery address"/>
+              <div class="addr-hint" id="addr-hint">Address not required — AI agent will search for funeral location automatically</div>
+            </div>
+            <div class="form-field full">
+              <label class="form-label">Funeral home name <span style="color:var(--text3)">(optional hint)</span></label>
+              <input class="form-input" id="f-funeral-home" placeholder="e.g. Elmwood Funeral Chapel"/>
+            </div>
+          </div>
+
+          <div id="f-success" style="display:none;background:var(--green-bg);border:1px solid var(--green-border);border-radius:8px;padding:14px 16px;margin-bottom:16px;font-size:13px;color:var(--green);"></div>
+          <div id="f-error" style="display:none;background:var(--red-bg);border:1px solid var(--red-border);border-radius:8px;padding:14px 16px;margin-bottom:16px;font-size:13px;color:var(--red);"></div>
+
+          <div style="display:flex;justify-content:flex-end;gap:10px;">
+            <button class="btn-cancel" onclick="showTab('dashboard')">Cancel</button>
+            <button class="btn-submit" onclick="submitCheckoutForm()">Place order</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SIMULATE ORDER MODAL -->
+<div class="modal-backdrop" id="modal" onclick="handleBackdropClick(event)">
+  <div class="modal">
+    <div class="modal-title">Simulate new order</div>
+    <div class="modal-sub">Adds a demo order and runs the AI search pipeline in real-time.</div>
+
+    <div class="form-grid">
+      <div class="form-field">
+        <label class="form-label">First name</label>
+        <input class="form-input" id="m-first" placeholder="Deceased first name"/>
+      </div>
+      <div class="form-field">
+        <label class="form-label">Last name</label>
+        <input class="form-input" id="m-last" placeholder="Deceased last name"/>
+      </div>
+      <div class="form-field">
+        <label class="form-label">City</label>
+        <input class="form-input" id="m-city" placeholder="City"/>
+      </div>
+      <div class="form-field">
+        <label class="form-label">State</label>
+        <input class="form-input" id="m-state" placeholder="e.g. TX" maxlength="2"/>
+      </div>
+      <div class="form-field full">
+        <label class="form-label">Location type</label>
+        <select class="form-select" id="m-loctype">
+          <option value="Funeral Home">Funeral Home</option>
+          <option value="Church">Church</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-submit" onclick="submitSimOrder()">Add order &amp; run agent</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+const ORDERS = [
+  { id:'ORD-1041', first:'Robert', last:'Henderson', city:'Chicago', state:'IL', loc:'Funeral Home', status:'FOUND', updated:'2 min ago',
+    detail: { service:'Tue Jul 15, 11:00 AM', viewing:'Mon Jul 14, 5:00–8:00 PM', burial:'Rosehill Cemetery, Chicago IL', home:'Elmwood Funeral Chapel', address:'4200 N. Pulaski Rd, Chicago, IL 60641', source:'https://legacy.com', notes:'' } },
+  { id:'ORD-1042', first:'Maria', last:'Santos', city:'Dallas', state:'TX', loc:'Church', status:'FOUND', updated:'8 min ago',
+    detail: { service:'Wed Jul 16, 2:00 PM', viewing:'Wed Jul 16, 12:00–1:30 PM', burial:'Laurel Land Cemetery, Dallas TX', home:'St. Luke Catholic Church', address:'5810 Abrams Rd, Dallas, TX 75214', source:'https://dignitymemorial.com', notes:'' } },
+  { id:'ORD-1043', first:'James', last:'Whitfield', city:'Atlanta', state:'GA', loc:'Funeral Home', status:'SEARCHING', updated:'Just now', detail:null },
+  { id:'ORD-1044', first:'Susan', last:'Park', city:'Seattle', state:'WA', loc:'Church', status:'SEARCHING', updated:'1 min ago', detail:null },
+  { id:'ORD-1045', first:'Thomas', last:'Brennan', city:'Boston', state:'MA', loc:'Funeral Home', status:'NOT_FOUND', updated:'14 min ago',
+    detail: { service:'n/a', viewing:'n/a', burial:'n/a', home:'n/a', address:'n/a', source:'', notes:'Multiple T. Brennan found in MA. Possible match: Thomas E. Brennan, Wellesley. Requires manual verification.' } },
+  { id:'ORD-1046', first:'Dorothy', last:'Nguyen', city:'Houston', state:'TX', loc:'Funeral Home', status:'QUEUED', updated:'Just now', detail:null },
+];
+
+let activeFilter = 'all';
+let viewFilter = 'all';
+let searchTerm = '';
+let expandedId = null;
+let orderCounter = 1047;
+let cronPct = 62;
+let cronMin = 11;
+
+function statusBadge(s) {
+  const map = {
+    FOUND: '<span class="badge badge-found"><span class="pulse-dot" style="animation:none;background:#22C880;width:5px;height:5px;border-radius:50%;display:inline-block;"></span>Found</span>',
+    NOT_FOUND: '<span class="badge badge-not-found">Not found</span>',
+    SEARCHING: '<span class="badge badge-searching"><span class="pulse-dot"></span>Searching</span>',
+    QUEUED: '<span class="badge badge-queued">Queued</span>',
+    PENDING: '<span class="badge badge-pending">Pending</span>',
+  };
+  return map[s] || s;
+}
+
+function renderTable() {
+  const body = document.getElementById('orders-body');
+  const filtered = ORDERS.filter(o => {
+    const filt = activeFilter === 'all' || o.status === activeFilter;
+    const view = viewFilter === 'all' || ['Funeral Home','Church'].includes(o.loc);
+    const search = !searchTerm || (o.first+' '+o.last).toLowerCase().includes(searchTerm.toLowerCase()) || o.id.toLowerCase().includes(searchTerm.toLowerCase());
+    return filt && view && search;
+  });
+
+  document.getElementById('empty-state').style.display = filtered.length === 0 ? 'block' : 'none';
+
+  const rows = filtered.map(o => {
+    const isExp = expandedId === o.id;
+    return `
+      <tr class="${isExp?'expanded':''}" onclick="toggleExpand('${o.id}')">
+        <td><span class="order-id">${o.id}</span></td>
+        <td><span class="name-cell">${o.first} ${o.last}</span></td>
+        <td><span class="location-cell">${o.city}, ${o.state}</span></td>
+        <td><span class="loc-badge">${o.loc}</span></td>
+        <td>${statusBadge(o.status)}</td>
+        <td style="font-size:12px;color:var(--text3)">${o.updated}</td>
+        <td><span class="chevron ${isExp?'expanded':''}" style="${isExp?'transform:rotate(90deg);':''}">&#9658;</span></td>
+      </tr>
+      ${isExp ? `<tr class="expand-row"><td colspan="7"><div class="expand-panel">${renderDetail(o)}</div></td></tr>` : ''}
+    `;
+  }).join('');
+
+  body.innerHTML = rows;
+  updateMetrics();
+}
+
+function renderDetail(o) {
+  if (o.status === 'SEARCHING' || o.status === 'QUEUED') {
+    return `<div class="detail-searching"><span class="pulse-dot" style="background:var(--amber);animation:pulse 1.4s ease-in-out infinite;width:8px;height:8px;border-radius:50%;display:inline-block;"></span>Agent is running — searching legacy.com, dignitymemorial.com...</div>`;
+  }
+  if (!o.detail) return '<div style="font-size:12px;color:var(--text3)">No detail available.</div>';
+  const d = o.detail;
+  if (o.status === 'NOT_FOUND') {
+    return `<div class="detail-notes">${d.notes || 'No obituary found. Manual research required.'}</div>`;
+  }
+  return `
+    <div class="detail-grid">
+      <div class="detail-item"><div class="detail-item-label">Service / Memorial</div><div class="detail-item-value">${d.service}</div></div>
+      <div class="detail-item"><div class="detail-item-label">Viewing / Visitation</div><div class="detail-item-value">${d.viewing}</div></div>
+      <div class="detail-item"><div class="detail-item-label">Burial / Graveside</div><div class="detail-item-value">${d.burial}</div></div>
+      <div class="detail-item"><div class="detail-item-label">Funeral home</div><div class="detail-item-value">${d.home}</div></div>
+      <div class="detail-item"><div class="detail-item-label">Address</div><div class="detail-item-value">${d.address}</div></div>
+      <div class="detail-item"><div class="detail-item-label">Source</div><div class="detail-item-value"><a href="${d.source}" class="detail-item-value link" target="_blank">${d.source}</a></div></div>
+    </div>
+    ${d.notes ? `<div class="detail-notes">${d.notes}</div>` : ''}
+  `;
+}
+
+function toggleExpand(id) {
+  expandedId = expandedId === id ? null : id;
+  renderTable();
+}
+
+function setFilter(f, btn) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTable();
+}
+
+function setView(v, btn) {
+  viewFilter = v;
+  document.querySelectorAll('#tab-group .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTable();
+}
+
+function filterOrders(val) {
+  searchTerm = val;
+  renderTable();
+}
+
+function updateMetrics() {
+  const all = ORDERS.filter(o => viewFilter === 'all' || ['Funeral Home','Church'].includes(o.loc));
+  document.getElementById('m-total').textContent = all.length;
+  document.getElementById('m-found').textContent = all.filter(o => o.status === 'FOUND').length;
+  document.getElementById('m-searching').textContent = all.filter(o => ['SEARCHING','QUEUED'].includes(o.status)).length;
+  document.getElementById('m-manual').textContent = all.filter(o => o.status === 'NOT_FOUND').length;
+  document.getElementById('nb-total').textContent = ORDERS.length;
+  document.getElementById('nb-queue').textContent = ORDERS.filter(o => ['QUEUED','SEARCHING'].includes(o.status)).length;
+}
+
+// Simulate new order
+function submitSimOrder() {
+  const first = document.getElementById('m-first').value || randomName().first;
+  const last = document.getElementById('m-last').value || randomName().last;
+  const city = document.getElementById('m-city').value || randomCity()[0];
+  const state = document.getElementById('m-state').value || randomCity()[1];
+  const loc = document.getElementById('m-loctype').value;
+
+  const id = 'ORD-' + orderCounter++;
+  const newOrder = { id, first, last, city, state, loc, status: 'QUEUED', updated: 'Just now', detail: null };
+  ORDERS.unshift(newOrder);
+
+  closeModal();
+  expandedId = id;
+  renderTable();
+  showToast('blue', 'Order queued', `${first} ${last} — ${id} added to AI search queue`);
+
+  setTimeout(() => {
+    const o = ORDERS.find(x => x.id === id);
+    if (o) { o.status = 'SEARCHING'; o.updated = 'Just now'; }
+    renderTable();
+    showToast('blue', 'Agent running', `Searching legacy.com for ${first} ${last}…`);
+  }, 2000);
+
+  setTimeout(() => {
+    const o = ORDERS.find(x => x.id === id);
+    if (!o) return;
+    const found = Math.random() > 0.28;
+    o.updated = 'Just now';
+    if (found) {
+      o.status = 'FOUND';
+      o.detail = {
+        service: 'Service date TBD',
+        viewing: 'See source for details',
+        burial: city + ', ' + state,
+        home: loc === 'Church' ? city + ' Memorial Church' : city + ' Funeral Home',
+        address: city + ', ' + state,
+        source: 'https://legacy.com',
+        notes: ''
+      };
+      showToast('green', 'Found', `Funeral details found for ${first} ${last}`);
+    } else {
+      o.status = 'NOT_FOUND';
+      o.detail = { notes: 'No obituary found for ' + first + ' ' + last + ' in ' + city + ', ' + state + '. Flagged for manual review.', service:'', viewing:'', burial:'', home:'', address:'', source:'' };
+      showToast('red', 'Not found', `${first} ${last} — no obituary found. Manual review needed.`);
+    }
+    renderTable();
+  }, 5500);
+
+  // Clear modal fields
+  ['m-first','m-last','m-city','m-state'].forEach(id => document.getElementById(id).value = '');
+}
+
+function randomName() {
+  const firsts = ['Patricia','Henry','Grace','Edward','Lillian','George','Frances','Walter','Agnes','Harold'];
+  const lasts = ['Cole','Mason','Kim','Walsh','Torres','Shaw','Pierce','Ford','Murray','Reed'];
+  return { first: firsts[Math.floor(Math.random()*firsts.length)], last: lasts[Math.floor(Math.random()*lasts.length)] };
+}
+
+function randomCity() {
+  const cities = [['Phoenix','AZ'],['Denver','CO'],['Portland','OR'],['Nashville','TN'],['Miami','FL'],['Charlotte','NC'],['Detroit','MI']];
+  return cities[Math.floor(Math.random()*cities.length)];
+}
+
+// Modal
+function openModal() { document.getElementById('modal').classList.add('open'); }
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+function handleBackdropClick(e) { if (e.target === document.getElementById('modal')) closeModal(); }
+
+// Tab switching
+function showTab(tab) {
+  document.getElementById('tab-dashboard').style.display = tab === 'dashboard' ? 'block' : 'none';
+  document.getElementById('tab-checkout').style.display = tab === 'checkout' ? 'block' : 'none';
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-item')[tab === 'dashboard' ? 0 : 1].classList.add('active');
+  document.getElementById('page-title').textContent = tab === 'dashboard' ? 'Order Dashboard' : 'New Order';
+  document.getElementById('page-breadcrumb').textContent = tab === 'dashboard' ? 'Operator view — live updates' : 'Customer checkout form';
+  document.getElementById('tab-group').style.display = tab === 'dashboard' ? 'flex' : 'none';
+}
+
+// Checkout form
+function onLocTypeChange(val) {
+  const addr = document.getElementById('f-address');
+  const hint = document.getElementById('addr-hint');
+  const label = document.getElementById('f-addr-label');
+  const isFuneral = ['Funeral Home','Church'].includes(val);
+  addr.required = !isFuneral;
+  addr.placeholder = isFuneral ? '(optional — AI will find this)' : 'Full delivery address';
+  hint.classList.toggle('show', isFuneral);
+  label.textContent = isFuneral ? 'Delivery address (optional)' : 'Delivery address *';
+}
+
+function submitCheckoutForm() {
+  const first = document.getElementById('f-first').value.trim();
+  const last = document.getElementById('f-last').value.trim();
+  const city = document.getElementById('f-city').value.trim();
+  const state = document.getElementById('f-state').value.trim();
+  const zip = document.getElementById('f-zip').value.trim();
+  const phone = document.getElementById('f-phone').value.trim();
+  const loctype = document.getElementById('f-loctype').value;
+  const address = document.getElementById('f-address').value.trim();
+
+  const err = document.getElementById('f-error');
+  const suc = document.getElementById('f-success');
+  err.style.display = 'none';
+  suc.style.display = 'none';
+
+  if (!first || !last || !city || !state || !zip || !phone || !loctype) {
+    err.textContent = 'Please fill in all required fields.';
+    err.style.display = 'block';
+    return;
+  }
+  const isFuneral = ['Funeral Home','Church'].includes(loctype);
+  if (!isFuneral && !address) {
+    err.textContent = 'Delivery address is required for this location type.';
+    err.style.display = 'block';
+    return;
+  }
+
+  const id = 'ORD-' + orderCounter++;
+  ORDERS.unshift({ id, first, last, city, state, loc: loctype, status: isFuneral ? 'QUEUED' : 'PENDING', updated: 'Just now', detail: null });
+
+  suc.textContent = `Order ${id} placed successfully! ${isFuneral ? 'AI search agent has been queued.' : ''}`;
+  suc.style.display = 'block';
+
+  ['f-first','f-last','f-city','f-state','f-zip','f-phone','f-address','f-funeral-home'].forEach(x => document.getElementById(x).value = '');
+  document.getElementById('f-loctype').value = '';
+  document.getElementById('addr-hint').classList.remove('show');
+
+  if (isFuneral) {
+    setTimeout(() => {
+      const o = ORDERS.find(x => x.id === id);
+      if (o) { o.status = 'SEARCHING'; o.updated = 'Just now'; }
+      showToast('blue', 'Agent running', `Searching for ${first} ${last}…`);
+    }, 2000);
+    setTimeout(() => {
+      const o = ORDERS.find(x => x.id === id);
+      if (!o) return;
+      const found = Math.random() > 0.3;
+      o.status = found ? 'FOUND' : 'NOT_FOUND';
+      o.updated = 'Just now';
+      if (found) {
+        o.detail = { service:'TBD', viewing:'TBD', burial:city+', '+state, home:loctype+' — '+city, address:city+', '+state, source:'https://legacy.com', notes:'' };
+        showToast('green','Found',`Funeral data found for ${first} ${last}`);
+      } else {
+        o.detail = { notes:'No obituary found for '+first+' '+last+'. Manual review required.', service:'',viewing:'',burial:'',home:'',address:'',source:'' };
+        showToast('red','Not found',`${first} ${last} — manual review needed`);
+      }
+    }, 5500);
+  }
+}
+
+// Toasts
+function showToast(type, title, body) {
+  const wrap = document.getElementById('toast-wrap');
+  const t = document.createElement('div');
+  t.className = 'toast';
+  const icons = { green: '✓', red: '✕', blue: '↑' };
+  t.innerHTML = `<div class="toast-icon ${type}">${icons[type]||'i'}</div><div><div class="toast-title">${title}</div><div class="toast-body">${body}</div></div>`;
+  wrap.appendChild(t);
+  setTimeout(() => { t.style.opacity='0'; t.style.transform='translateY(8px)'; t.style.transition='all .3s'; setTimeout(() => t.remove(), 300); }, 4000);
+}
+
+// Cron countdown
+setInterval(() => {
+  cronPct = Math.min(100, cronPct + 0.3);
+  cronMin = Math.max(0, Math.round(30 * (1 - cronPct / 100)));
+  document.getElementById('cron-fill').style.width = cronPct + '%';
+  document.getElementById('cron-time').textContent = cronMin === 0 ? 'Running...' : cronMin + ' min';
+  if (cronPct >= 100) {
+    cronPct = 0;
+    showToast('blue', 'Cron triggered', 'Scheduler ran — checking queue for pending tasks');
+  }
+}, 800);
+
+// Init
+renderTable();
+</script>
+</body>
+</html>

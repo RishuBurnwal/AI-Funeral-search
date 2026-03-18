@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.sqlite3
+*.db
+.venv/
+venv/
+
+# Node
+node_modules/
+.next/
+out/
+
+# Environment
+.env
+.env.local
+backend/.env
+frontend/.env.local
+
+# Data outputs
+backend/data/notifications.log
+backend/data/orders_demo.xlsx
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
